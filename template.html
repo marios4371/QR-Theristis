@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#050505" />
     <title>Theristis Menu</title>
   </head>
@@ -31,8 +31,8 @@
         </div>
 
           <div class="bottom-bar" id="bottomBar">
-            <div class="social-links">
-              <a
+          <div class="social-links">
+            <a
                 href="instagram://user?username=theristis.bar.ioannina"
                 class="social-link"
                 aria-label="Instagram"
@@ -44,7 +44,6 @@
                   <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                 </svg>
               </a>
-
             <div class="social-link wifi-link" onclick="openWifiModal()" aria-label="Wifi" style="cursor: pointer;">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                 <path d="M0 0h24v24H0z" fill="none"/>
@@ -52,7 +51,10 @@
               </svg>
             </div>
           </div>
-            <div id="wifiModal" class="wifi-strip">
+          <footer>Powered by QRServices.IO</footer>
+        </div>
+
+<div id="wifiModal" class="wifi-strip">
               <span class="w-label">WIFI:</span> <span class="w-val">Theristis_Guest</span>
               <span class="w-sep">|</span>
               <span class="w-label">PASS:</span>
@@ -65,8 +67,7 @@
               </div>
               <span class="w-val" id="wifiPass" style="display:none">theristis2024</span>
             </div>
-          <footer>Powered by QRServices.IO</footer>
-        </div>
+</div>
       </div>
 
     </main>
@@ -95,18 +96,36 @@
         syncHeaderHeight();
       }
 
-      window.addEventListener('load', syncHeights);
-      window.addEventListener('resize', syncHeights);
+      
+      // --- Viewport height (fix for mobile address bar / rotation) ---
+      function syncViewportHeight() {
+        const vv = window.visualViewport;
+        const h = vv ? vv.height : window.innerHeight;
+        document.documentElement.style.setProperty('--vvh', Math.ceil(h) + 'px');
+      }
+
+      function syncAll() {
+        syncViewportHeight();
+        syncAll();
+      }
+
+      window.addEventListener('orientationchange', () => setTimeout(syncAll, 250));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncAll);
+        window.visualViewport.addEventListener('scroll', syncAll);
+      }
+window.addEventListener('load', syncAll);
+      window.addEventListener('resize', syncAll);
 
       window.addEventListener('DOMContentLoaded', () => {
         const bar = document.getElementById('bottomBar');
         const head = document.querySelector('header');
 
-        syncHeights();
+        syncAll();
 
         if ('ResizeObserver' in window) {
-          if (bar) new ResizeObserver(syncHeights).observe(bar);
-          if (head) new ResizeObserver(syncHeights).observe(head);
+          if (bar) new ResizeObserver(syncAll).observe(bar);
+          if (head) new ResizeObserver(syncAll).observe(head);
         }
       });
 

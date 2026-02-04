@@ -15,3 +15,11 @@ powershell -NoProfile -Command "Remove-Item function.zip -ErrorAction SilentlyCo
 ---AWS Deploy---
 
 aws lambda update-function-code --region eu-central-1 --function-name qr-menu --zip-file fileb://function.zip --profile QRmanager
+
+--- Git branch change ---
+
+git checkout [BRANCH]
+
+--- Git branch push ---
+
+git push -u origin [BRANCH]
