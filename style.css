@@ -1,0 +1,655 @@
+@import url('https://fonts.googleapis.com/css2?family=Butcherman&display=swap');
+
+:root {
+  --bg-color: #000000;
+  --text-main: #e9d5ff;
+  --text-muted: #a8a29e;
+  --accent-purple: #9333ea;
+  --border-line: #2e1065;
+  --price-color: #d8b4fe;
+
+  --font-main: 'Courier New', Courier, monospace;
+  --font-sans: system-ui, -apple-system, sans-serif;
+  --font-drip: 'Butcherman', cursive;
+
+  /* θα το γεμίσει JS (ύψος bottom-bar) */
+  --barH: 0px;
+
+  /* NEW: θα το γεμίσει JS (ύψος header) */
+  --headH: 0px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Background (Desktop / default) */
+.bg-artwork {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  object-fit: cover;
+  object-position: center center;
+  opacity: 0.12;
+  filter: blur(1.5px); /* background photo */
+  pointer-events: none;
+
+  /* να είναι πίσω απ’ όλα */
+  z-index: 0;
+}
+
+/* NEW: frame για mobile background (μεταξύ ορίων) */
+.bg-frame {
+  display: none; /* ενεργοποιείται μόνο σε mobile */
+}
+
+/* Overlay πάνω από την εικόνα (premium αναγνωσιμότητα) */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    rgba(5,5,5,0.88) 0%,
+    rgba(5,5,5,0.40) 18%,
+    rgba(5,5,5,0.38) 82%,
+    rgba(5,5,5,0.92) 100%
+  );
+}
+
+.container {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px 20px 80px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 40px;
+  padding-top: 20px;
+  padding-bottom: 10px;
+  border-bottom: none;
+  background: transparent;
+
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  isolation: isolate;
+}
+
+header::before {
+  content: "";
+  position: absolute;
+  top: -50px;
+  bottom: 0;
+  
+  /* Τρικ για να κεντραριστεί και να πιάσει όλο το πλάτος της συσκευής */
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  
+  background-color: #000000; /* Το μαύρο χρώμα */
+  z-index: -1; /* Μπαίνει ΠΙΣΩ από το λογότυπο/κείμενο */
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5); /* Προαιρετική σκιά για να ξεχωρίζει από το scroll */
+}
+
+/* Διακριτική “γραμμή” για να δένει ο τίτλος με το list */
+header::after{
+  content:"";
+  display:block;
+  height: 1px;
+  margin: 14px auto 0;
+  width: 72%;
+  background: linear-gradient(90deg, transparent, rgba(147,51,234,0.35), transparent);
+  opacity: 0.9;
+}
+
+/* --- Mobile scroll balance --- */
+@media (max-width: 600px) {
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* NEW: στο mobile, κρύβουμε το full-screen bg */
+  body > .bg-artwork {
+    display: none;
+  }
+
+  /* NEW: δείχνουμε την εικόνα ΜΟΝΟ στο πλαίσιο μεταξύ ορίων */
+  .bg-frame {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+
+    /* πάνω όριο = header height + safe area */
+    top: calc(var(--headH) + env(safe-area-inset-top));
+
+    /* κάτω όριο = bottom bar height + cut + safe area */
+    bottom: calc(var(--barH) + 18px + env(safe-area-inset-bottom));
+
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NEW: η εικόνα γεμίζει ΟΛΟ το frame χωρίς κενά */
+  .bg-frame .bg-artwork {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;       /* γεμίζει χωρίς κενά */
+    object-position: center;
+
+    opacity: 0.12;
+    filter: blur(1.5px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px 0;
+  }
+
+  header {
+    flex: 0 0 auto;
+    margin-bottom: 16px;
+  }
+
+  /* Wrapper (not scrolling) */
+  #menu-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* scroll functionality */
+  .menu-scroll-content {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+
+    /* hide scrollbar but keep scroll */
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    /* cut = bar height + blank space + safe area */
+    --cut: calc(var(--barH) + 18px + env(safe-area-inset-bottom));
+    padding-bottom: var(--cut);
+
+    /* when pass by bar -> dissapear */
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 calc(100% - var(--cut)),
+      transparent calc(100% - var(--cut)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 calc(100% - var(--cut)),
+      transparent calc(100% - var(--cut)),
+      transparent 100%
+    );
+  }
+
+  .menu-scroll-content::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+
+  /* always visible into viewport */
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+
+    bottom: calc(10px + env(safe-area-inset-bottom));
+
+    z-index: 999;
+    background: transparent;
+    padding: 0 20px;
+    pointer-events: auto;
+
+    position: fixed;
+  }
+
+  /* pill πίσω από instagram + footer (μόνο mobile) */
+  .bottom-bar::before{
+    content:"";
+    position:absolute;
+    left: 12px;
+    right: 12px;
+    bottom: -4px;
+    height: 78px;
+    border-radius: 999px;
+    background: rgba(5,5,5,0.38);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(147,51,234,0.18);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+/* --- Title Styles --- */
+h1 {
+  margin: 0;
+  color: var(--text-main);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-container {
+  position: relative;
+  display: inline-block;
+  padding: 10px;
+}
+
+h1 .brand-name {
+  color: #000000;
+  font-family: var(--font-drip);
+  font-size: 52px;
+  letter-spacing: 3px;
+  font-weight: 400;
+
+  text-shadow:
+    1px  1px 0px rgba(147, 51, 234, 1),
+   -1px -1px 0px rgba(147, 51, 234, 1),
+    1px -1px 0px rgba(147, 51, 234, 1),
+   -1px  1px 0px rgba(147, 51, 234, 1);
+}
+
+/* --- Menu Categories --- */
+.category {
+  margin: 10px 0;
+  border-radius: 14px;
+  overflow: hidden;
+
+  border: 1px solid rgba(147,51,234,0.22);
+  background: rgba(5, 5, 5, 0.26);
+  backdrop-filter: blur(7px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+}
+
+.category__summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  outline: none;
+  transition: background-color 0.25s ease-in-out, color 0.25s ease;
+  border-radius: 0;
+}
+
+.category__summary:focus,
+.category__summary:focus-visible,
+.category__summary:focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.category__summary:active {
+  background: transparent !important;
+}
+
+.category__summary::-webkit-details-marker { display: none; }
+
+.category__title {
+  font-family: var(--font-main);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0.96;
+}
+
+.category__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--accent-purple);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+details[open] .category__icon { transform: rotate(180deg); }
+
+/* --- Menu Items & Dropdown Logic --- */
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+
+  will-change: max-height, opacity, padding;
+  transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out, padding 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.item {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  padding-bottom: 5px;
+  margin-bottom: 5px;
+  transition: background-color 0.25s ease-in-out;
+}
+
+.item::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 62px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(147,51,234,0.45),
+    transparent
+  );
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0.95;
+  transition: opacity 0.25s ease;
+}
+
+.item:active {
+  background: linear-gradient(
+    90deg,
+    rgba(147,51,234,0.09),
+    rgba(255,255,255,0.03),
+    rgba(147,51,234,0.09)
+  );
+  transition: none;
+}
+
+.item__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 12px 10px;
+}
+
+.item__name {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  transition: color 0.2s ease;
+}
+
+.item__price {
+  font-family: var(--font-main);
+  color: var(--price-color);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.6px;
+  opacity: 0.96;
+}
+
+.item.active .item__name {
+  color: var(--accent-purple);
+  text-shadow: 0 0 6px rgba(147, 51, 234, 0.45);
+}
+
+/* --- The Hidden Dropdown Area --- */
+.item__dropdown {
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.4s ease, opacity 0.4s ease, padding 0.4s ease;
+  background: rgba(20, 10, 30, 0.26);
+  backdrop-filter: blur(6px);
+  padding: 0 10px;
+  border-top: 1px solid rgba(147,51,234,0.16);
+}
+
+.item.active .item__dropdown {
+  opacity: 1;
+  padding: 0 10px 15px 10px;
+}
+
+.dropdown-content {
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+  padding-top: 8px;
+}
+
+.item__img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(147,51,234,0.18);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+  flex-shrink: 0;
+}
+
+.item__desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-style: italic;
+  line-height: 1.45;
+}
+
+footer {
+  text-align: center;
+  font-size: 10px;
+  color: #777;
+  margin-top: 10px;
+  font-family: var(--font-main);
+  letter-spacing: 1px;
+  opacity: 0.6;
+}
+
+/* --- Instagram Icon --- */
+.social-links {
+  display: flex;            /* Το κλειδί για την ευθυγράμμιση */
+  align-items: center;      /* Κεντράρισμα στον κάθετο άξονα */
+  justify-content: center;  /* Κεντράρισμα στον οριζόντιο άξονα */
+  gap: 12px;              /* Απόσταση μεταξύ Instagram και WiFi */
+  
+  margin-top: 40px;
+  margin-bottom: 10px;
+  
+  /* Αφαιρούμε highlights */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.social-link {
+  display: flex;           /* Σημαντικό */
+  align-items: center;     /* Κέντρο κάθετα */
+  justify-content: center; /* Κέντρο οριζόντια */
+  
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;      /* Κύκλος */
+  
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  
+  /* Αφαιρούμε τα default styles */
+  outline: none;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.social-link:hover,
+.social-link:active,
+.social-link:focus,
+.social-link:visited,
+.social-link:focus-visible {
+  background-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+.social-link svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--accent-purple);
+  fill: none !important;
+  transition: none;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.35));
+}
+
+.social-link:hover svg,
+.social-link:active svg,
+.social-link:focus svg {
+  stroke: var(--accent-purple) !important;
+  fill: none !important;
+  transform: none !important;
+  opacity: 1;
+}
+
+/* --- Wi-Fi (filled icon) --- */
+
+.social-link.wifi-link svg {
+  stroke: none !important;        /* Όχι περίγραμμα */
+  fill: var(--accent-purple) !important; /* Γέμισμα με μωβ */
+  width: 22px; /* Ρύθμιση μέγεθος μικρό/μεγάλο */
+  height: 22px;
+  transform: none !important;
+}
+
+.social-link.wifi-link {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.wifi-strip {
+  position: fixed;
+  z-index: 800; /* Πίσω από την κάτω μπάρα, μπροστά από το κείμενο */
+  
+  /* Τοποθέτηση: Ακριβώς πάνω από την μπάρα + λίγο αέρα (10px) */
+  bottom: calc(var(--barH) - 11px);
+  
+  /* Κεντράρισμα και Περιορισμός Πλάτους */
+  left: 50%;
+  width: calc(100% - 40px); /* Αφήνει 20px κενό αριστερά και 20px δεξιά */
+  max-width: 560px; /* Δεν μεγαλώνει παραπάνω από το κυρίως μενού */
+  
+  /* Εμφάνιση */
+  background-color: transparent;
+  border: none;
+  /* border: 1px solid var(--accent-purple); Για μοβ περιγραμμα */
+  /* border-radius: 8px; Ελαφρώς στρογγυλεμένο για να ταιριάζει */
+  padding: 8px 0; /* Λεπτό ύψος */
+  
+  /* Flex για να μπουν στη σειρά */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  
+  /* Animation */
+  transform: translate(-50%, 20px); /* Ξεκινάει λίγο πιο κάτω */
+  opacity: 0;
+  pointer-events: none;
+  /* transition: all 0.25s ease-out; Για fade in-out*/
+  transition: none;
+}
+
+.wifi-strip.active {
+  transform: translate(-50%, 0); /* Ανεβαίνει στη θέση του */
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Στυλ κειμένου */
+.w-label {
+  color: var(--accent-purple);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.w-val {
+  color: #fff;
+  font-family: var(--font-main);
+  font-size: 12px;
+  white-space: nowrap; /* Όχι αλλαγή γραμμής */
+}
+
+.w-sep {
+  color: #444;
+  margin: 0 2px;
+  font-size: 10px;
+}
+
+/* Feedback στο Copy */
+.wifi-strip.copied {
+  background-color: var(--accent-purple);
+  border-color: #fff;
+}
+.wifi-strip.copied .w-label,
+.wifi-strip.copied .w-val,
+.wifi-strip.copied .w-sep {
+  color: #000;
+}
+
+.copy-icon {
+  width: 16px; /* size */
+  height: 16px;
+  stroke: var(--accent-purple);
+  margin-left: 2px;
+  transition: all 0.2s ease;
+  fill: transparent; /* Αρχικά κενό */
+}
+
+.copy-icon.filled {
+  fill: var(--accent-purple); /* Γεμίζει μωβ */
+  stroke: var(--accent-purple);
+  transform: none;
+  /* transform: scale(1.1); */ /* Ένα μικρό "pop" εφέ μεγέθυνσης */
+}
+
+.wifi-strip.copied .copy-icon {
+  stroke: #000;
+}

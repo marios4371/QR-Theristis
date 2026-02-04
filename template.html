@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="theme-color" content="#050505" />
+    <title>Theristis Menu</title>
+  </head>
+
+  <body>
+    <!-- Desktop/default background -->
+    <img src="{{LOGO_URL}}" class="bg-artwork" alt="" onerror="this.style.display='none'" />
+
+    <!-- NEW: Mobile-only background window (between header & bottom bar) -->
+    <div class="bg-frame" aria-hidden="true">
+      <img src="{{LOGO_URL}}" class="bg-artwork" alt="" onerror="this.style.display='none'" />
+    </div>
+
+    <main class="container">
+      <header>
+        <h1>
+          <span class="brand-container">
+            <span class="brand-name">Theristis</span>
+          </span>
+        </h1>
+      </header>
+
+      <div id="menu-list">
+        <div class="menu-scroll-content">
+          {{MENU_CONTENT}}
+        </div>
+
+          <div class="bottom-bar" id="bottomBar">
+            <div class="social-links">
+              <a
+                href="instagram://user?username=theristis.bar.ioannina"
+                class="social-link"
+                aria-label="Instagram"
+                onclick="setTimeout(() => this.blur(), 200);"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+              </a>
+
+            <div class="social-link wifi-link" onclick="openWifiModal()" aria-label="Wifi" style="cursor: pointer;">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M0 0h24v24H0z" fill="none"/>
+                <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" />
+              </svg>
+            </div>
+          </div>
+            <div id="wifiModal" class="wifi-strip">
+              <span class="w-label">WIFI:</span> <span class="w-val">Theristis_Guest</span>
+              <span class="w-sep">|</span>
+              <span class="w-label">PASS:</span>
+              
+              <div class="copy-wrapper" onclick="copyToClipboard()" style="cursor: pointer; padding: 5px; display: flex;">
+                <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </div>
+              <span class="w-val" id="wifiPass" style="display:none">theristis2024</span>
+            </div>
+          <footer>Powered by QRServices.IO</footer>
+        </div>
+      </div>
+
+    </main>
+
+
+    <script>
+      // --- Bottom bar height -> CSS var (--barH) ---
+      function syncBottomBarHeight() {
+        const bar = document.getElementById('bottomBar');
+        if (!bar) return;
+        const h = Math.ceil(bar.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--barH', h + 'px');
+      }
+
+      // NEW: Header height -> CSS var (--headH)
+      function syncHeaderHeight() {
+        const head = document.querySelector('header');
+        if (!head) return;
+        const h = Math.ceil(head.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--headH', h + 'px');
+      }
+
+      // NEW: Sync both
+      function syncHeights() {
+        syncBottomBarHeight();
+        syncHeaderHeight();
+      }
+
+      window.addEventListener('load', syncHeights);
+      window.addEventListener('resize', syncHeights);
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const bar = document.getElementById('bottomBar');
+        const head = document.querySelector('header');
+
+        syncHeights();
+
+        if ('ResizeObserver' in window) {
+          if (bar) new ResizeObserver(syncHeights).observe(bar);
+          if (head) new ResizeObserver(syncHeights).observe(head);
+        }
+      });
+
+      // Cleaning timer
+      function clearAnimationTimer(detail) {
+        if (detail.animationTimer) {
+          clearTimeout(detail.animationTimer);
+          detail.animationTimer = null;
+        }
+      }
+
+      function closeCategory(detail) {
+        // cancel any current animation
+        clearAnimationTimer(detail);
+
+        if (!detail.open) return;
+
+        const list = detail.querySelector(".items");
+        if (!list) return;
+
+        // if it's an insta double click
+        const currentHeight = list.offsetHeight; // offsetHeight from browser
+
+        // if height is very small -> category opened right now -> so we close instantly
+        if (currentHeight < 60) {
+          // kill every transition
+          list.style.transition = "none";
+          list.style.maxHeight = "0px";
+
+          detail.removeAttribute("open");
+
+          // cleaning of every size, padding and such things
+          list.style.maxHeight = null;
+          list.style.paddingBottom = null;
+          list.style.opacity = null;
+          list.style.overflow = null;
+          return;
+        }
+
+        // smooth closing
+        list.style.transition = "none";
+        list.style.maxHeight = currentHeight + "px";
+        list.style.overflow = "hidden";
+        list.style.paddingBottom = "15px";
+
+        void list.offsetHeight; // Force reflow
+
+        list.style.transition =
+          "max-height 0.4s ease-in-out, opacity 0.4s ease-in-out, padding 0.4s ease";
+
+        // this function gives the smooth movement
+        requestAnimationFrame(() => {
+          list.style.maxHeight = "0px";
+          list.style.opacity = "0";
+          list.style.paddingBottom = "0px";
+        });
+
+        // save timer on the element so we can cancel it, we setTimeout and if height = 0px,
+        // so it means that no product or category open we 0 everything (after 400ms)
+        detail.animationTimer = setTimeout(() => {
+          if (list.style.maxHeight === "0px") {
+            detail.removeAttribute("open"); // we remove open from html
+            list.style.maxHeight = null;
+            list.style.paddingBottom = null;
+            list.style.opacity = null;
+            list.style.overflow = null;
+
+            // cleaning products
+            const activeItems = list.querySelectorAll(".item.active");
+            activeItems.forEach((item) => {
+              item.classList.remove("active");
+              const dropdown = item.querySelector(".item__dropdown");
+              if (dropdown) {
+                dropdown.style.transition = "none";
+                dropdown.style.maxHeight = null;
+              }
+            });
+          }
+          detail.animationTimer = null;
+        }, 400);
+      }
+
+      function openCategory(detail) {
+        // we cancel every opening current process
+        clearAnimationTimer(detail);
+
+        if (detail.open) return;
+
+        const list = detail.querySelector(".items");
+        if (!list) return;
+
+        // we close products safely if they are open before we open category
+        const activeItems = list.querySelectorAll(".item.active");
+        if (activeItems.length > 0) {
+          activeItems.forEach((item) => {
+            item.classList.remove("active");
+            const dropdown = item.querySelector(".item__dropdown");
+            if (dropdown) {
+              dropdown.style.transition = "none";
+              dropdown.style.maxHeight = null;
+            }
+          });
+        }
+
+        // Open <details> from HTML
+        detail.setAttribute("open", "true");
+
+        list.style.transition =
+          "max-height 0.4s ease-in-out, opacity 0.4s ease-in-out, padding 0.4s ease";
+        list.style.overflow = "hidden";
+        list.style.paddingBottom = "15px";
+
+        // buffer -> we add +50px blank space in case that browser didnt calculate the height correctly
+        const targetHeight = list.scrollHeight + 50;
+
+        requestAnimationFrame(() => {
+          list.style.maxHeight = targetHeight + "px";
+          list.style.opacity = "1";
+        });
+
+        // save timer
+        detail.animationTimer = setTimeout(() => {
+          if (detail.open) {
+            // when we open a category we release the black soft box behind to resize generically with the open of a product
+            list.style.maxHeight = "none";
+            list.style.overflow = "visible";
+
+            const dropdowns = list.querySelectorAll(".item__dropdown");
+            dropdowns.forEach((d) => (d.style.transition = ""));
+          }
+          detail.animationTimer = null;
+        }, 400);
+      }
+
+      // events flow
+      document.addEventListener("click", (e) => {
+        // CATEGORIES
+        const summary = e.target.closest("summary");
+        if (summary) {
+          e.preventDefault();
+          const targetDetail = summary.parentElement;
+          const isOpen = targetDetail.open;
+
+          // close other categories
+          document.querySelectorAll("details").forEach((detail) => {
+            if (detail !== targetDetail && detail.open) {
+              closeCategory(detail);
+            }
+          });
+
+          // Toggle current category
+          if (isOpen) {
+            closeCategory(targetDetail);
+          } else {
+            openCategory(targetDetail);
+          }
+          return;
+        }
+
+        // PRODUCTS
+        const item = e.target.closest(".item");
+        if (item) {
+          e.stopPropagation();
+
+          const dropdown = item.querySelector(".item__dropdown");
+          if (!dropdown) return;
+
+          const isActive = item.classList.contains("active");
+
+          const parentList = item.closest("ul.items");
+          if (parentList) {
+            const siblings = parentList.querySelectorAll(".item");
+            siblings.forEach((otherItem) => {
+              if (otherItem !== item && otherItem.classList.contains("active")) {
+                const otherDropdown = otherItem.querySelector(".item__dropdown");
+                otherItem.classList.remove("active");
+                if (otherDropdown) otherDropdown.style.maxHeight = null;
+              }
+            });
+          }
+
+          if (!isActive) {
+            dropdown.style.transition = "";
+            item.classList.add("active");
+            dropdown.style.maxHeight = dropdown.scrollHeight + "px";
+          } else {
+            item.classList.remove("active");
+            dropdown.style.maxHeight = null;
+          }
+        }
+      });
+
+      /* WiFi Modal Functions */
+      
+      function openWifiModal() {
+        const modal = document.getElementById('wifiModal');
+        // Αν είναι ήδη ανοιχτό, το κλείνουμε (toggle)
+        if (modal.classList.contains('active')) {
+          closeWifiModal();
+        } else {
+          modal.classList.add('active');
+          
+          // Αυτόματο κλείσιμο μετά από 8 δευτερόλεπτα (προαιρετικό)
+          if (modal.autoCloseTimer) clearTimeout(modal.autoCloseTimer);
+          modal.autoCloseTimer = setTimeout(() => {
+            closeWifiModal();
+          }, 8000);
+        }
+      }
+
+      function closeWifiModal() {
+        const modal = document.getElementById('wifiModal');
+        modal.classList.remove('active');
+      }
+
+      function copyToClipboard() {
+        const passText = document.getElementById('wifiPass').textContent; 
+        
+        // Βρίσκουμε το εικονίδιο
+        const icon = document.querySelector('.copy-icon');
+
+        navigator.clipboard.writeText(passText).then(() => {
+          
+          // Προσθέτουμε την κλάση που το "γεμίζει" μωβ
+          icon.classList.add('filled');
+          
+          // Το επαναφέρουμε μετά από 1.5 δευτερόλεπτο
+          setTimeout(() => {
+            icon.classList.remove('filled');
+          }, 180);
+
+        }).catch(err => {
+          console.error('Failed to copy', err);
+        });
+      }
+      
+      // Κλείσιμο αν πατήσουμε οπουδήποτε αλλού στη σελίδα
+      document.addEventListener('click', (e) => {
+        const modal = document.getElementById('wifiModal');
+        const wifiBtn = document.querySelector('.wifi-link');
+        
+        // Αν το κλικ ΔΕΝ είναι στο modal ΚΑΙ ΔΕΝ είναι στο κουμπί wifi
+        if (!modal.contains(e.target) && !wifiBtn.contains(e.target) && modal.classList.contains('active')) {
+          closeWifiModal();
+        }
+      });
+    </script>
+  </body>
+</html>

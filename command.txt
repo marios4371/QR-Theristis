@@ -1,0 +1,17 @@
+---Server run test---
+
+node local_server.mjs
+
+---Tunneling test---
+
+.\cf.exe tunnel --url http://localhost:3000
+
+
+---Για το ZIP---
+
+powershell -NoProfile -Command "Remove-Item function.zip -ErrorAction SilentlyContinue; Compress-Archive -Path index.mjs,template.html,style.css -DestinationPath function.zip -Force"
+
+
+---AWS Deploy---
+
+aws lambda update-function-code --region eu-central-1 --function-name qr-menu --zip-file fileb://function.zip --profile QRmanager
